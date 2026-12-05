@@ -59,7 +59,7 @@
   },
   "description": "A personal ranking engine.",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "overrides": {
     "next": {
