@@ -49,7 +49,7 @@ The classic rows keep the ids `S` to `F`, so the "X/10" import mapping still lan
 
 ## Running locally
 
-Requires **Node 20+** (see `.nvmrc`) and **Postgres** (the Homebrew `postgresql@16` server on this Mac,
+Requires **Node 22.12+** (the Mac mini runs 24; see `.nvmrc`) and **Postgres** (the Homebrew `postgresql@16` server on this Mac,
 shared with Stacks; rankd has its own `rankd` database and `rankd` login).
 
 ```bash
