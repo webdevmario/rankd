@@ -21,7 +21,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
  * the database) into Postgres. Import from the device with the latest edits;
  * skipping leaves the local copy where it is.
  */
-export function LocalImportBanner({ onImported }: { onImported: () => void }) {
+export function LocalImportBanner({ onImported }: { onImported: () => Promise<unknown> }) {
   const [lists, setLists] = useState<List[]>([]);
   const [pending, setPending] = useState(false);
 
@@ -38,7 +38,7 @@ export function LocalImportBanner({ onImported }: { onImported: () => void }) {
       markLocalListsHandled();
       setLists([]);
       toast.success(`Imported ${lists.length} ${lists.length === 1 ? "list" : "lists"}.`);
-      onImported();
+      await onImported();
     } catch (error) {
       console.error(error);
       toast.error("Couldn't import. Nothing was lost; try again.");

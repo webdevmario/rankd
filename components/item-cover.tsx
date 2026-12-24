@@ -20,7 +20,7 @@ export function ItemCover({ title, src, className, initialsClassName = "text-lg"
     <div className={cn("shrink-0 overflow-hidden bg-muted", className)}>
       {src && failedSrc !== src ? (
         // Covers are user-supplied URLs or uploaded data URLs, so next/image's host allowlist doesn't fit.
-        // eslint-disable-next-line @next/next/no-img-element
+        // oxlint-disable-next-line nextjs/no-img-element -- see above
         <img
           src={src}
           alt=""

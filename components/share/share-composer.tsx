@@ -407,7 +407,7 @@ function useViewportHeight(): number {
 /** Whether this browser can hand a PNG to the system share sheet (phones, Safari). */
 function useCanShareFiles(): boolean {
   return useSyncExternalStore(
-    () => () => {},
+    () => () => undefined, // never changes while the page is open
     () => {
       canShareFiles ??= probeFileSharing();
       return canShareFiles;
