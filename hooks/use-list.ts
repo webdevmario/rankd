@@ -37,15 +37,18 @@ export function useList(id: string, initial?: List | null) {
   const edits = useRef(0);
   const rendered = useRef(initial !== undefined);
 
-  const load = useCallback(async () => {
+  /** Resolves to whether the screen now shows what's stored (or a newer edit). */
+  const load = useCallback(async (): Promise<boolean> => {
     const editsAtStart = edits.current;
     try {
       const list = await getListService().getList(id);
-      if (edits.current !== editsAtStart) return;
+      if (edits.current !== editsAtStart) return true;
       setState(list ? { status: "ready", list } : { status: "not-found", list: null });
+      return true;
     } catch (error) {
       console.error(error);
       setState((prev) => (prev.list ? prev : { status: "error", list: null }));
+      return false;
     }
   }, [id]);
 
@@ -61,14 +64,26 @@ export function useList(id: string, initial?: List | null) {
 
   useRefetchOnFocus(load);
 
+  const retry = useCallback(() => {
+    setState({ status: "loading", list: null });
+    void load();
+  }, [load]);
+
   const optimistic = useCallback(
     (apply: (list: List) => List, persist: () => Promise<unknown>) => {
       edits.current++;
       setState((prev) => (prev.list ? { ...prev, list: apply(prev.list) } : prev));
-      persist().catch((error: unknown) => {
+      persist().catch(async (error: unknown) => {
         console.error(error);
-        toast.error(saveErrorMessage(error, "Couldn't save that change. The list was reloaded."));
-        void load();
+        const reloaded = await load();
+        toast.error(
+          saveErrorMessage(
+            error,
+            reloaded
+              ? "Couldn't save that change. The list was reloaded."
+              : "Couldn't save that change, and rankd isn't answering. Reload the page before changing more.",
+          ),
+        );
       });
     },
     [load],
@@ -165,6 +180,7 @@ export function useList(id: string, initial?: List | null) {
 
   return {
     ...state,
+    retry,
     reorder,
     moveToTier,
     setTiers,

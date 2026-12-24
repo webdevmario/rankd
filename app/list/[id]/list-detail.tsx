@@ -34,6 +34,7 @@ export function ListDetail({ id, initialList }: { id: string; initialList?: List
     deleteItem,
     updateDetails,
     deleteList,
+    retry,
   } = useList(id, initialList);
   // `dialog` outlives `open` so a closing dialog keeps its content through the exit animation.
   const [dialog, setDialog] = useState<DialogState | null>(null);
@@ -71,7 +72,9 @@ export function ListDetail({ id, initialList }: { id: string; initialList?: List
       </Link>
 
       {status === "loading" && <SkeletonRows count={4} />}
-      {status === "error" && <ErrorState message="Something went wrong loading this list." />}
+      {status === "error" && (
+        <ErrorState message="This list didn't load. rankd may be restarting." onRetry={retry} />
+      )}
       {status === "not-found" && <ListNotFound />}
 
       {status === "ready" && list && (

@@ -1,4 +1,4 @@
-.next
-node_modules
-package-lock.json
-next-env.d.ts
+# Prettier already skips node_modules, package-lock.json and whatever .gitignore lists
+*.md
+dist
+pnpm-lock.yaml

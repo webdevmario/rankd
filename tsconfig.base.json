@@ -1,0 +1,16 @@
+{
+  // Shared type settings: "extends": "./tsconfig.base.json", then add "types", "jsx" and "include" per app.
+  // Works with TypeScript 5.9, 6 and 7. The master copy is devkit/templates/code/tsconfig.base.json.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}

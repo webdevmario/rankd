@@ -1,5 +1,6 @@
 import "server-only";
 import type { Item, ItemSourceType, List, ListKind, RankingMode, TierDef } from "@/types/list";
+import { isUuid } from "@/lib/id";
 import { getPool, transaction } from "./db";
 import { withStacksBooks } from "./stacks";
 
@@ -48,7 +49,9 @@ export async function findLists(): Promise<List[]> {
   return withStacksBooks(lists.rows.map((row) => toList(row, byList.get(row.id) ?? [])));
 }
 
+/** One list, or null when there is none. Throws when the database can't be reached. */
 export async function findList(id: string): Promise<List | null> {
+  if (!isUuid(id)) return null; // Postgres would refuse the query
   const pool = getPool();
   const [lists, items] = await Promise.all([
     pool.query<ListRow>(`select ${LIST_COLUMNS} from lists where id = $1`, [id]),
@@ -57,7 +60,7 @@ export async function findList(id: string): Promise<List | null> {
   const row = lists.rows[0];
   if (!row) return null;
   const [list] = await withStacksBooks([toList(row, items.rows.map(toItem))]);
-  return list;
+  return list ?? null;
 }
 
 /**
@@ -115,6 +118,7 @@ export async function upsertList(list: List): Promise<List> {
 }
 
 export async function removeList(id: string): Promise<void> {
+  if (!isUuid(id)) return;
   await getPool().query("delete from lists where id = $1", [id]);
 }
 

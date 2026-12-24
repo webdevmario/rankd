@@ -14,7 +14,7 @@ import type { List } from "@/types/list";
 
 export function ListsIndex({ initialLists }: { initialLists?: List[] }) {
   const router = useRouter();
-  const { lists, status, createList, reload } = useLists(initialLists);
+  const { lists, status, createList, reload, retry } = useLists(initialLists);
   const [creating, setCreating] = useState(false);
 
   const newListButton = (
@@ -37,7 +37,9 @@ export function ListsIndex({ initialLists }: { initialLists?: List[] }) {
       {status === "ready" && <LocalImportBanner onImported={reload} />}
 
       {status === "loading" && <SkeletonRows count={2} tall />}
-      {status === "error" && <ErrorState />}
+      {status === "error" && (
+        <ErrorState message="Your lists didn't load. rankd may be restarting." onRetry={retry} />
+      )}
       {status === "ready" &&
         (lists.length === 0 ? (
           <EmptyState

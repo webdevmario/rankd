@@ -69,20 +69,18 @@ function BookPicker({
   // Debounced search; an empty query lists the most recently read books.
   useEffect(() => {
     const request = ++latest.current;
-    const timer = setTimeout(
-      async () => {
-        try {
-          const response = await fetch(`/api/stacks/search?q=${encodeURIComponent(query.trim())}`);
-          if (!response.ok) throw new Error(`Search answered ${response.status}.`);
-          const { books } = (await response.json()) as { books: StacksBook[] };
-          if (latest.current === request) setResults({ status: "ready", books });
-        } catch (err) {
-          console.error(err);
-          if (latest.current === request) setResults({ status: "error" });
-        }
-      },
-      query.trim() ? 250 : 0,
-    );
+    const search = async () => {
+      try {
+        const response = await fetch(`/api/stacks/search?q=${encodeURIComponent(query.trim())}`);
+        if (!response.ok) throw new Error(`Search answered ${response.status}.`);
+        const { books } = (await response.json()) as { books: StacksBook[] };
+        if (latest.current === request) setResults({ status: "ready", books });
+      } catch (err) {
+        console.error(err);
+        if (latest.current === request) setResults({ status: "error" });
+      }
+    };
+    const timer = setTimeout(() => void search(), query.trim() ? 250 : 0);
     return () => clearTimeout(timer);
   }, [query]);
 

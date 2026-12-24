@@ -9,7 +9,8 @@ type Context = { params: Promise<{ id: string }> };
 /** GET /api/lists/:id */
 export async function GET(_request: NextRequest, { params }: Context) {
   const { id } = await params;
-  const list = await findList(id).catch(() => null);
+  // Only a list that isn't there is a 404. A database that's down stays an error, or the page would say "deleted".
+  const list = await findList(id);
   return list ? NextResponse.json(list) : NextResponse.json({ error: "List not found." }, { status: 404 });
 }
 

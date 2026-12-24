@@ -50,7 +50,7 @@ export function zoneOf(item: Pick<Item, "tier">, tiers: readonly TierDef[]): Tie
 /** Items bucketed by zone, each bucket in rank order. */
 export function groupByTier(items: readonly Item[], tiers: readonly TierDef[]): TierGroups {
   const groups: TierGroups = Object.fromEntries(tierZones(tiers).map((zone) => [zone, [] as Item[]]));
-  for (const item of sortByRank(items)) groups[zoneOf(item, tiers)].push(item);
+  for (const item of sortByRank(items)) groups[zoneOf(item, tiers)]?.push(item);
   return groups;
 }
 
@@ -72,11 +72,11 @@ export function moveToTier(
   index: number,
 ): Item[] {
   const groups = groupByTier(items, tiers);
-  const from = tierZones(tiers).find((z) => groups[z].some((item) => item.id === itemId));
-  if (!from || !(zone in groups)) return flattenTiers(groups, tiers);
+  const item = items.find((candidate) => candidate.id === itemId);
+  if (!item || !groups[zone]) return flattenTiers(groups, tiers);
 
-  const item = groups[from].find((candidate) => candidate.id === itemId)!;
-  groups[from] = groups[from].filter((candidate) => candidate.id !== itemId);
+  const from = zoneOf(item, tiers);
+  groups[from] = (groups[from] ?? []).filter((candidate) => candidate.id !== itemId);
   const target = groups[zone];
   target.splice(Math.max(0, Math.min(index, target.length)), 0, item);
   return flattenTiers(groups, tiers);
@@ -92,9 +92,8 @@ export function applyTiers(items: readonly Item[], tiers: readonly TierDef[]): I
 }
 
 export function tierCounts(items: readonly Item[], tiers: readonly TierDef[]): Record<TierZone, number> {
-  const counts: Record<TierZone, number> = Object.fromEntries(tierZones(tiers).map((zone) => [zone, 0]));
-  for (const item of items) counts[zoneOf(item, tiers)] += 1;
-  return counts;
+  const groups = groupByTier(items, tiers);
+  return Object.fromEntries(tierZones(tiers).map((zone) => [zone, groups[zone]?.length ?? 0]));
 }
 
 /**

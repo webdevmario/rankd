@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -13,13 +13,17 @@ export function SkeletonRows({ count = 3, tall = false }: { count?: number; tall
   );
 }
 
-export function ErrorState({ message = "Something went wrong loading your lists." }: { message?: string }) {
+/** A failed load: what happened, and a way to try again. */
+export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div
       className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive"
       role="alert"
     >
-      {message} Check the browser console for details.
+      <p>{message}</p>
+      <Button variant="outline" size="lg" className="mt-4 text-foreground" onClick={onRetry}>
+        Try again
+      </Button>
     </div>
   );
 }

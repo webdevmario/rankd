@@ -51,7 +51,9 @@ const screenReaderInstructions = {
 
 function idsByZone(items: readonly Item[], tiers: readonly TierDef[]): ZoneIds {
   const groups = groupByTier(items, tiers);
-  return Object.fromEntries(tierZones(tiers).map((zone) => [zone, groups[zone].map((item) => item.id)]));
+  return Object.fromEntries(
+    tierZones(tiers).map((zone) => [zone, (groups[zone] ?? []).map((item) => item.id)]),
+  );
 }
 
 interface TierBoardProps {
@@ -133,8 +135,8 @@ export function TierBoard({ items, tiers, onMove, onEditItem, onTiersChange }: T
       let overId = getFirstCollision(hits, "id");
 
       if (overId != null) {
-        if (isZone(overId) && ids[overId].length > 0) {
-          const zoneIds = ids[overId];
+        const zoneIds = isZone(overId) ? (ids[overId] ?? []) : [];
+        if (zoneIds.length > 0) {
           overId =
             closestCenter({
               ...args,
@@ -158,7 +160,7 @@ export function TierBoard({ items, tiers, onMove, onEditItem, onTiersChange }: T
     const itemId = String(activeKey);
     const zone = findZone(activeKey);
     if (!zone) return undefined;
-    let zoneIds = ids[zone];
+    let zoneIds = ids[zone] ?? [];
     if (overKey != null && !isZone(overKey) && findZone(overKey) === zone) {
       const from = zoneIds.indexOf(itemId);
       const to = zoneIds.indexOf(String(overKey));
@@ -199,14 +201,14 @@ export function TierBoard({ items, tiers, onMove, onEditItem, onTiersChange }: T
 
     setDragIds((prev) => {
       const current = prev ?? committedIds;
-      const target = [...current[to]];
+      const target = [...(current[to] ?? [])];
       let index = isZone(over.id) ? target.length : target.indexOf(String(over.id));
       const dragged = active.rect.current.translated;
       if (!isZone(over.id) && dragged && dragged.left > over.rect.left + over.rect.width / 2) index += 1;
       target.splice(index < 0 ? target.length : index, 0, String(active.id));
 
       recentlyMovedZone.current = true;
-      return { ...current, [from]: current[from].filter((id) => id !== active.id), [to]: target };
+      return { ...current, [from]: (current[from] ?? []).filter((id) => id !== active.id), [to]: target };
     });
   }
 
@@ -217,7 +219,7 @@ export function TierBoard({ items, tiers, onMove, onEditItem, onTiersChange }: T
     const { zone, index } = target;
 
     const item = itemsById.get(itemId);
-    const moved = !item || zoneOf(item, tiers) !== zone || committedIds[zone].indexOf(itemId) !== index;
+    const moved = !item || zoneOf(item, tiers) !== zone || committedIds[zone]?.indexOf(itemId) !== index;
     reset();
     if (moved) onMove(itemId, zone, index);
   }
@@ -242,7 +244,7 @@ export function TierBoard({ items, tiers, onMove, onEditItem, onTiersChange }: T
         update((rows, i) => {
           const to = i + delta;
           if (to < 0 || to >= rows.length) return rows;
-          [rows[i], rows[to]] = [rows[to], rows[i]];
+          rows.splice(to, 0, ...rows.splice(i, 1));
           return rows;
         }),
       onInsert: (where) =>
@@ -268,10 +270,10 @@ export function TierBoard({ items, tiers, onMove, onEditItem, onTiersChange }: T
 
   const rowProps = (zone: TierZone) => ({
     zone,
-    ids: ids[zone],
+    ids: ids[zone] ?? [],
     itemsById,
     dragging,
-    highlighted: dragging && activeId !== null && ids[zone].includes(activeId),
+    highlighted: dragging && activeId !== null && (ids[zone]?.includes(activeId) ?? false),
     onEditItem,
   });
 
@@ -312,7 +314,11 @@ export function TierBoard({ items, tiers, onMove, onEditItem, onTiersChange }: T
                     )
                   }
                   trigger={
-                    <TierLabel tier={shown[index]} wide={wideLabels} active={editingTierId === tier.id} />
+                    <TierLabel
+                      tier={shown[index] ?? tier}
+                      wide={wideLabels}
+                      active={editingTierId === tier.id}
+                    />
                   }
                   {...tierActions(tier.id)}
                 />

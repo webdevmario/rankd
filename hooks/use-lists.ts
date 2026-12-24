@@ -34,11 +34,16 @@ export function useLists(initial?: List[]) {
 
   useRefetchOnFocus(load);
 
+  const retry = useCallback(() => {
+    setStatus("loading");
+    void load();
+  }, [load]);
+
   const createList = useCallback(async (input: NewList) => {
     const list = await getListService().createList(input);
     setLists((prev) => [list, ...prev]);
     return list;
   }, []);
 
-  return { lists, status, createList, reload: load };
+  return { lists, status, createList, reload: load, retry };
 }

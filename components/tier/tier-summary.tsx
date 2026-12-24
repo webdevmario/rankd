@@ -13,7 +13,7 @@ import { TierChip } from "./tier-styles";
  */
 export function TierSummary({ items, tiers }: { items: Item[]; tiers: TierDef[] }) {
   const counts = tierCounts(items, tiers);
-  const unranked = counts[UNRANKED];
+  const unranked = counts[UNRANKED] ?? 0;
 
   return (
     <Popover>

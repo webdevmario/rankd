@@ -53,8 +53,7 @@ export function useShareAssets(items: Item[]): ShareAssets {
     return () => {
       cancelled = true;
     };
-    // `key` captures everything about `items` that matters here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps -- `key` captures everything about `items` that matters here
   }, [key]);
 
   return assets;

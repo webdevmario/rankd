@@ -6,7 +6,12 @@ import { ListDetail } from "./list-detail";
 type Props = { params: Promise<{ id: string }> };
 
 /** One query per request, shared by the metadata and the page. Undefined when the database is unreachable. */
-const loadList = cache((id: string) => findList(id).catch(() => undefined));
+const loadList = cache((id: string) =>
+  findList(id).catch((error: unknown) => {
+    console.error("Couldn't read a list for its page", error);
+    return undefined;
+  }),
+);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const list = await loadList((await params).id);

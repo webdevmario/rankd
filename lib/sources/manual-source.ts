@@ -17,9 +17,9 @@ export class ManualSource implements ItemSource {
 
   async addItem(input: NewItem): Promise<Item> {
     const list = await this.requireList();
-    const items = appendItem(list.items, { id: createId(), rank: 0, ...cleanItemInput(input) });
-    await this.context.storage.saveList({ ...list, items, updatedAt: now() });
-    return items[items.length - 1];
+    const item: Item = { id: createId(), rank: list.items.length + 1, ...cleanItemInput(input) };
+    await this.context.storage.saveList({ ...list, items: appendItem(list.items, item), updatedAt: now() });
+    return item;
   }
 
   private async requireList(): Promise<List> {

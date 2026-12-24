@@ -27,8 +27,7 @@ export function moveItem(items: readonly Item[], activeId: string, overId: strin
   const to = ordered.findIndex((item) => item.id === overId);
   if (from === -1 || to === -1 || from === to) return assignRanks(ordered);
 
-  const [moved] = ordered.splice(from, 1);
-  ordered.splice(to, 0, moved);
+  ordered.splice(to, 0, ...ordered.splice(from, 1));
   return assignRanks(ordered);
 }
 

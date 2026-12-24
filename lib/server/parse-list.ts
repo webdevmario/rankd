@@ -1,4 +1,5 @@
 import "server-only";
+import { isUuid } from "@/lib/id";
 import { normalizeRanks } from "@/lib/ranking";
 import { defaultTiers, UNRANKED } from "@/lib/tiers";
 import { stacksBookId } from "@/lib/stacks-ref";
@@ -13,8 +14,6 @@ import {
   type List,
   type TierDef,
 } from "@/types/list";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class InvalidListError extends Error {}
 
@@ -100,7 +99,7 @@ function record(value: unknown, name: string): Record<string, unknown> {
 }
 
 function uuid(value: unknown, name: string): string {
-  if (typeof value !== "string" || !UUID.test(value)) throw new InvalidListError(`${name} must be a UUID.`);
+  if (typeof value !== "string" || !isUuid(value)) throw new InvalidListError(`${name} must be a UUID.`);
   return value;
 }
 

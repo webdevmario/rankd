@@ -100,7 +100,7 @@ try {
     console.log("Written.");
   }
 } catch (error) {
-  await client.query("rollback").catch(() => {});
+  await client.query("rollback").catch(() => undefined); // the first error is the one to show
   console.error(error.message);
   process.exitCode = 1;
 } finally {

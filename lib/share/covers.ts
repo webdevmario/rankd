@@ -68,7 +68,7 @@ export async function coverCollage(covers: string[]): Promise<string | undefined
   const context = small.getContext("2d");
   if (!context) return undefined;
   for (let index = 0; index < columns * rows; index += 1) {
-    const image = images[index % images.length];
+    const image = images[index % images.length]!;
     const x = (index % columns) * cell.width;
     const y = Math.floor(index / columns) * cell.height;
     context.drawImage(image, x, y, cell.width, cell.height);

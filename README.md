@@ -69,11 +69,18 @@ Stop the production service (`npm run prod:stop`) before running `npm run dev`.
 | `npm run dev`          | Dev server on port 3010                |
 | `npm run build`        | Production build                       |
 | `npm run start`        | Serve the production build on 3010     |
-| `npm run lint`         | ESLint (Next + TypeScript)             |
+| `npm run validate`     | Types, lint, formatting and tests      |
+| `npm run lint`         | Oxlint                                 |
 | `npm run typecheck`    | `tsc --noEmit`                         |
 | `npm run format`       | Prettier (with Tailwind class sorting) |
 | `npm run format:check` | Prettier in check mode                 |
+| `npm run test`         | Vitest, on the `rankd_test` database   |
 | `npm run db:migrate`   | Apply new `db/migrations/*.sql` files  |
+
+### Tests
+
+The tests use their own Postgres database, never the live one, and erase it on every run. Create it once with
+`createdb rankd_test` (or name another in `TEST_DATABASE_URL`; it has to end in `_test`). Stacks is always faked.
 
 ### Database
 
@@ -131,7 +138,7 @@ runs `next start` on port 3010, starts it at login and restarts it if it crashes
 network interface, so any device on the tailnet can reach it directly. No `tailscale serve` is involved.
 
 - On the Mac: http://localhost:3010
-- From the tailnet: http://shady-mac-mini.taila545c3.ts.net:3010 (or http://100.84.244.2:3010)
+- From the tailnet: the Mac's tailnet name, port 3010
 
 First-time install:
 

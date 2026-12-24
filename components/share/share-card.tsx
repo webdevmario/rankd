@@ -47,9 +47,10 @@ export function ShareCard({ list, options, covers, collage, onOverflowChange, re
   const rows = useMemo(() => {
     const groups = groupByTier(list.items, list.tiers);
     const rows: { tier?: TierDef; items: Item[] }[] = list.tiers
-      .filter((tier) => options.showEmptyTiers || groups[tier.id].length > 0)
-      .map((tier) => ({ tier, items: groups[tier.id] }));
-    if (options.showUnranked && groups[UNRANKED].length > 0) rows.push({ items: groups[UNRANKED] });
+      .map((tier) => ({ tier, items: groups[tier.id] ?? [] }))
+      .filter((row) => options.showEmptyTiers || row.items.length > 0);
+    const unranked = groups[UNRANKED] ?? [];
+    if (options.showUnranked && unranked.length > 0) rows.push({ items: unranked });
     return rows;
   }, [list.items, list.tiers, options.showEmptyTiers, options.showUnranked]);
 
@@ -311,7 +312,7 @@ function Cover({
       >
         {src ? (
           // Covers are inlined data URLs, which next/image doesn't handle.
-          // eslint-disable-next-line @next/next/no-img-element
+          // oxlint-disable-next-line nextjs/no-img-element -- data URLs, captured into the PNG
           <img
             src={src}
             alt=""

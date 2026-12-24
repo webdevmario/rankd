@@ -8,7 +8,7 @@ import { ErrorState, ListNotFound, SkeletonRows } from "@/components/status";
 import { useList } from "@/hooks/use-list";
 
 export function ShareView({ id }: { id: string }) {
-  const { list, status } = useList(id);
+  const { list, status, retry } = useList(id);
 
   useEffect(() => {
     if (list) document.title = `Share ${list.title} · rankd`;
@@ -25,7 +25,9 @@ export function ShareView({ id }: { id: string }) {
       </Link>
 
       {status === "loading" && <SkeletonRows count={4} />}
-      {status === "error" && <ErrorState message="Something went wrong loading this list." />}
+      {status === "error" && (
+        <ErrorState message="This list didn't load. rankd may be restarting." onRetry={retry} />
+      )}
       {status === "not-found" && <ListNotFound />}
 
       {status === "ready" && list && (
