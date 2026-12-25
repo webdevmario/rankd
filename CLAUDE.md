@@ -18,7 +18,7 @@ pretend server. They never touch the live database or Stacks.
 
 ## Shipping
 
-A PR from a worktree under `.claude/worktrees/`. After the merge, in the main checkout: `git pull`, `npm install`,
+A PR from a worktree under `.claude/worktrees/`. After the merge, in the main checkout: `git pull`, `npm ci`,
 `npm run prod:deploy` (migrate, build, restart), then check http://localhost:3010. Back up first with
 `pg_dump -Fc rankd > ~/Backups/postgres/rankd-<date>.dump`.
 
