@@ -50,4 +50,4 @@ As of **2026-12-24**. Ideas offered to Mario, none decided:
 4. A wider page (1280px or edge to edge), closer to TierMaker.
 
 Code standards are done ([PR #4](https://github.com/webdevmario/rankd/pull/4), 2026-12-24): lint, stricter types, checks on
-GitHub, clear messages when something fails, and the first tests. Dependency upgrades come later.
+GitHub, clear messages when something fails, and the first tests. Dependencies are up to date (2026-12-24).
