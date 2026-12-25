@@ -72,5 +72,8 @@
     "next": {
       "postcss": "^8.5.34"
     }
+  },
+  "allowScripts": {
+    "fsevents": false
   }
 }
