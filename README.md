@@ -59,7 +59,7 @@ npm run db:migrate # creates or updates the tables
 npm run dev        # http://localhost:3010
 ```
 
-`.env.local` is gitignored. Both `next dev`/`next start` and `npm run db:migrate` read it.
+`.env.local` is gitignored. `npm run dev`, `npm run start` and `npm run db:migrate` all read it.
 
 rankd uses port **3010** for both dev and production so it doesn't collide with the other apps on this Mac.
 Stop the production service (`npm run prod:stop`) before running `npm run dev`.
@@ -134,8 +134,8 @@ npm run import:stacks   # reads ../stacks/.env â†’ Stacks Postgres (read-only) â
 ## Running on the Mac over Tailscale
 
 This follows the same setup as `playoff-picks`, `stacks` and the other apps on this Mac. A launchd agent
-runs `next start` on port 3010, starts it at login and restarts it if it crashes. Next listens on every
-network interface, so any device on the tailnet can reach it directly. No `tailscale serve` is involved.
+runs `server.ts` (the built app) on port 3010, starts it at login and restarts it if it crashes. Any device on the
+tailnet can reach it directly, with no `tailscale serve`. Everything else, the home Wi-Fi included, gets a 403.
 
 - On the Mac: http://localhost:3010
 - From the tailnet: the Mac's tailnet name, port 3010

@@ -24,6 +24,8 @@ A PR from a worktree under `.claude/worktrees/`. After the merge, in the main ch
 
 ## Gotchas
 
+- There's no sign-in, so only this Mac and the tailnet get an answer (`lib/tailnet.ts`, applied in `server.ts`, which
+  `npm run start` runs). `npm run dev` doesn't check.
 - `.env.local` points at the **live** database, in dev too. To try things, pass your own `DATABASE_URL` for a scratch database
   and use a port other than 3010.
 - Schema changes are the next numbered file in `db/migrations/`. Never edit one that has run.
